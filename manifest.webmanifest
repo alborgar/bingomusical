@@ -1,0 +1,23 @@
+{
+  "short_name": "Bingo Musical",
+  "name": "Bingo Musical - Edición Retro",
+  "description": "Bingo musical online con canciones retro y modo aleatorio",
+  "icons": [
+    {
+      "src": "icono.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icono.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "index.html",
+  "background_color": "#f5e6c4",
+  "theme_color": "#e05a47",
+  "display": "standalone",
+  "orientation": "portrait"
+}
