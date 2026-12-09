@@ -89,55 +89,91 @@
             box-sizing: border-box;
         }
 
-        .confirm-box {
+        /* POP-UP MODAL DE REINICIO */
+        .modal-overlay {
             display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 55, 40, 0.65);
+            backdrop-filter: blur(2px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
             background: #fff;
             border: 4px solid var(--retro-brown);
-            box-shadow: 6px 6px 0px var(--retro-brown);
-            border-radius: 16px;
-            padding: 15px;
-            margin-bottom: 20px;
+            box-shadow: 10px 10px 0px var(--retro-brown);
+            border-radius: 22px;
+            padding: 26px 24px;
+            max-width: 400px;
+            width: 100%;
             text-align: center;
+            animation: popIn 0.16s ease-out;
         }
 
-        .confirm-box.active {
-            display: block;
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
         }
 
-        .confirm-box p {
-            margin: 0 0 12px 0;
+        .modal-title {
+            font-size: 1.3rem;
             font-weight: 900;
-            font-size: 0.95rem;
+            margin: 0 0 10px 0;
+            color: var(--retro-red);
+            text-transform: uppercase;
         }
 
-        .confirm-actions {
+        .modal-text {
+            margin: 0 0 22px 0;
+            font-weight: bold;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
             display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 14px;
+        }
+
+        .confirm-yes, .confirm-no {
+            border: 3px solid var(--retro-brown);
+            box-shadow: 4px 4px 0px var(--retro-brown);
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 900;
+            font-family: inherit;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.1s, box-shadow 0.1s;
         }
 
         .confirm-yes {
             background: var(--retro-red);
             color: #fff;
-            border: 3px solid var(--retro-brown);
-            box-shadow: 3px 3px 0px var(--retro-brown);
-            border-radius: 10px;
-            padding: 8px 16px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
         }
 
         .confirm-no {
             background: var(--retro-cyan);
             color: var(--retro-brown);
-            border: 3px solid var(--retro-brown);
-            box-shadow: 3px 3px 0px var(--retro-brown);
-            border-radius: 10px;
-            padding: 8px 16px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
+        }
+
+        .confirm-yes:hover, .confirm-no:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px var(--retro-brown);
+        }
+
+        .confirm-yes:active, .confirm-no:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--retro-brown);
         }
 
         .player-card {
@@ -157,7 +193,7 @@
             padding: 15px;
             border-radius: 16px;
             border: 3px solid var(--retro-brown);
-            margin-bottom: 25px;
+            margin-bottom: 22px;
             box-shadow: inset 2px 2px 0px rgba(0,0,0,0.05);
             overflow: hidden;
         }
@@ -166,6 +202,11 @@
             white-space: nowrap;
             display: inline-block;
             animation: marquee 22s linear infinite;
+        }
+
+        .marquee-wrapper.paused-anim {
+            animation: none;
+            width: 100%;
         }
         
         @keyframes marquee {
@@ -188,6 +229,44 @@
             margin: 0; 
             font-weight: bold;
             letter-spacing: 1px;
+        }
+
+        /* BOTÓN DE CONFIRMACIÓN PARA EMPEZAR */
+        .start-banner {
+            margin-bottom: 22px;
+        }
+
+        .btn-start-bingo {
+            background: var(--retro-yellow);
+            color: var(--retro-brown);
+            border: 3px solid var(--retro-brown);
+            box-shadow: 5px 5px 0px var(--retro-brown);
+            border-radius: 16px;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+        }
+
+        .btn-start-bingo:hover:not(:disabled) {
+            background: var(--retro-teal);
+            color: #fff;
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px var(--retro-brown);
+        }
+
+        .btn-start-bingo:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--retro-brown);
+        }
+
+        .btn-start-bingo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .progress-container {
@@ -373,18 +452,14 @@
         <div class="status-badge" id="statusBadge">Cargando canciones desde ./canciones...</div>
     </header>
 
-    <div class="confirm-box" id="confirmResetBox">
-        <p>¿Seguro que quieres reiniciar el bingo? Se borrarán las canciones marcadas como jugadas.</p>
-        <div class="confirm-actions">
-            <button class="confirm-yes" id="confirmResetYes" type="button">Sí, reiniciar</button>
-            <button class="confirm-no" id="confirmResetNo" type="button">Cancelar</button>
-        </div>
-    </div>
-
     <section class="player-card">
         <div class="track-info">
-            <div class="marquee-wrapper"><h2 id="currentTitle">¡BINGO MUSICAL!</h2></div>
+            <div class="marquee-wrapper paused-anim" id="marqueeWrapper"><h2 id="currentTitle">¡BINGO MUSICAL!</h2></div>
             <p id="currentArtist">LAS QUE NUNCA FALLAN</p>
+        </div>
+
+        <div class="start-banner" id="startBanner">
+            <button class="btn-start-bingo" id="startBingoBtn" type="button" disabled>▶ Empezar Bingo</button>
         </div>
         
         <div class="progress-container">
@@ -413,6 +488,18 @@
     </section>
 </div>
 
+<!-- POP-UP MODAL DE REINICIO -->
+<div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <h3 class="modal-title" id="modalTitle">⚠️ ¿Reiniciar el Bingo?</h3>
+        <p class="modal-text">Se borrarán todas las canciones marcadas como cantadas y volverás a empezar desde cero.</p>
+        <div class="modal-actions">
+            <button class="confirm-yes" id="confirmResetYes" type="button">Sí, reiniciar</button>
+            <button class="confirm-no" id="confirmResetNo" type="button">Cancelar</button>
+        </div>
+    </div>
+</div>
+
 <div class="footer-pattern"></div>
 
 <script>
@@ -423,6 +510,7 @@
     const audio = document.getElementById('audioPlayer');
     const playlistUI = document.getElementById('playlist');
     const queueSearch = document.getElementById('queueSearch');
+    const marqueeWrapper = document.getElementById('marqueeWrapper');
     const currentTitle = document.getElementById('currentTitle');
     const currentArtist = document.getElementById('currentArtist');
     const playPauseBtn = document.getElementById('playPauseBtn');
@@ -432,8 +520,11 @@
     const totalTimeEl = document.getElementById('totalTime');
     const statusBadge = document.getElementById('statusBadge');
 
+    const startBanner = document.getElementById('startBanner');
+    const startBingoBtn = document.getElementById('startBingoBtn');
+
     const resetBingoBtn = document.getElementById('resetBingoBtn');
-    const confirmResetBox = document.getElementById('confirmResetBox');
+    const resetModal = document.getElementById('resetModal');
     const confirmResetYes = document.getElementById('confirmResetYes');
     const confirmResetNo = document.getElementById('confirmResetNo');
 
@@ -441,6 +532,7 @@
     let currentIndex = -1;
     let isShuffle = true;
     let playedIds = new Set();
+    let hasStarted = false;
 
     function loadSavedState() {
         try {
@@ -513,6 +605,38 @@
             });
     }
 
+    function setIdleScreen(hasPreviousProgress) {
+        hasStarted = false;
+        currentIndex = -1;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        playPauseBtn.textContent = '▶';
+        progressBar.value = 0;
+        currentTimeEl.textContent = '0:00';
+        totalTimeEl.textContent = '0:00';
+
+        marqueeWrapper.classList.add('paused-anim');
+        currentTitle.textContent = '¡BINGO MUSICAL!';
+
+        if (songs.length === 0) {
+            currentArtist.textContent = 'SIN CANCIONES CARGADAS';
+            startBanner.style.display = 'block';
+            startBingoBtn.disabled = true;
+            startBingoBtn.textContent = '▶ Empezar Bingo';
+        } else if (hasPreviousProgress) {
+            currentArtist.textContent = 'PARTIDA GUARDADA EN CURSO';
+            startBanner.style.display = 'block';
+            startBingoBtn.disabled = false;
+            startBingoBtn.textContent = '▶ Continuar Bingo';
+        } else {
+            currentArtist.textContent = 'PULSA EL BOTÓN PARA EMPEZAR';
+            startBanner.style.display = 'block';
+            startBingoBtn.disabled = false;
+            startBingoBtn.textContent = '▶ Empezar Bingo';
+        }
+    }
+
     async function initBingo() {
         const saved = loadSavedState();
         isShuffle = saved.isShuffle;
@@ -528,18 +652,28 @@
         renderPlaylist();
         updateStatusBadge();
 
-        if (songs.length > 0) {
-            const savedIdx = saved.currentId ? songs.findIndex(s => s.id === saved.currentId) : -1;
-            if (savedIdx !== -1) {
-                prepareSong(savedIdx, false);
-            } else {
-                const available = songs.map((_, i) => i).filter(i => !playedIds.has(songs[i].id));
-                const pool = available.length > 0 ? available : songs.map((_, i) => i);
-                const startIdx = isShuffle ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
-                prepareSong(startIdx, false);
-            }
-        }
+        const validPlayedCount = songs.filter(s => playedIds.has(s.id)).length;
+        setIdleScreen(validPlayedCount > 0);
     }
+
+    function startOrResumeBingo() {
+        if (songs.length === 0) return;
+        const available = songs
+            .map((s, i) => ({ s, i }))
+            .filter(({ s }) => !playedIds.has(s.id))
+            .map(({ i }) => i);
+
+        const pool = available.length > 0 ? available : songs.map((_, i) => i);
+        if (available.length === 0 && playedIds.size > 0) {
+            playedIds.clear();
+            renderPlaylist();
+        }
+
+        const nextIdx = isShuffle ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
+        playSong(nextIdx);
+    }
+
+    startBingoBtn.onclick = startOrResumeBingo;
 
     function renderPlaylist() {
         playlistUI.innerHTML = '';
@@ -570,6 +704,10 @@
             document.getElementById(`song-${currentIndex}`)?.classList.remove('playing');
         }
         
+        hasStarted = true;
+        startBanner.style.display = 'none';
+        marqueeWrapper.classList.remove('paused-anim');
+
         currentIndex = index;
         audio.src = songs[currentIndex].url;
         currentTitle.textContent = songs[currentIndex].name;
@@ -594,8 +732,8 @@
 
     playPauseBtn.onclick = () => {
         if (songs.length === 0) return;
-        if (currentIndex === -1) {
-            playSong(0);
+        if (!hasStarted || currentIndex === -1) {
+            startOrResumeBingo();
             return;
         }
         if (audio.paused) {
@@ -627,6 +765,10 @@
 
     document.getElementById('nextBtn').onclick = () => {
         if (songs.length === 0) return;
+        if (!hasStarted || currentIndex === -1) {
+            startOrResumeBingo();
+            return;
+        }
         let nextIndex;
         if (isShuffle) {
             const available = songs
@@ -649,6 +791,10 @@
 
     document.getElementById('prevBtn').onclick = () => {
         if (songs.length === 0) return;
+        if (!hasStarted || currentIndex === -1) {
+            startOrResumeBingo();
+            return;
+        }
         playSong((currentIndex - 1 + songs.length) % songs.length);
     };
 
@@ -663,34 +809,31 @@
         saveState();
     };
 
-    resetBingoBtn.onclick = () => {
-        confirmResetBox.classList.add('active');
-    };
+    // POP-UP MODAL DE REINICIO
+    function openResetModal() {
+        resetModal.classList.add('active');
+        confirmResetNo.focus();
+    }
 
-    confirmResetNo.onclick = () => {
-        confirmResetBox.classList.remove('active');
+    function closeResetModal() {
+        resetModal.classList.remove('active');
+    }
+
+    resetBingoBtn.onclick = openResetModal;
+    confirmResetNo.onclick = closeResetModal;
+
+    resetModal.onclick = (e) => {
+        if (e.target === resetModal) closeResetModal();
     };
 
     confirmResetYes.onclick = () => {
-        audio.pause();
-        audio.currentTime = 0;
-        playPauseBtn.textContent = '▶';
         playedIds.clear();
         localStorage.removeItem(STORAGE_KEY);
-        confirmResetBox.classList.remove('active');
+        closeResetModal();
 
+        setIdleScreen(false);
         renderPlaylist();
         updateStatusBadge();
-
-        if (songs.length > 0) {
-            const startIdx = isShuffle ? Math.floor(Math.random() * songs.length) : 0;
-            prepareSong(startIdx, true);
-            currentArtist.textContent = 'BINGO REINICIADO · LISTO PARA JUGAR';
-        } else {
-            currentIndex = -1;
-            currentTitle.textContent = '¡BINGO MUSICAL!';
-            currentArtist.textContent = 'LAS QUE NUNCA FALLAN';
-        }
     };
 
     audio.onended = () => document.getElementById('nextBtn').click();
@@ -706,7 +849,11 @@
     queueSearch.oninput = applySearchFilter;
 
     window.onkeydown = (e) => {
-        if (e.code === "Space" && e.target === document.body) {
+        if (e.key === 'Escape' && resetModal.classList.contains('active')) {
+            closeResetModal();
+            return;
+        }
+        if (e.code === "Space" && e.target === document.body && !resetModal.classList.contains('active')) {
             e.preventDefault();
             playPauseBtn.click();
         }
