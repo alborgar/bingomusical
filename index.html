@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Musical - Edición Retro</title>
+    <style>
+        :root {
+            --bg-crema: #f5e6c4;
+            --retro-red: #e05a47;
+            --retro-brown: #4a3728;
+            --retro-teal: #6db1a5;
+            --retro-yellow: #f1c260;
+            --retro-cyan: #a1dcd2;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Coopbl', 'Impact', sans-serif;
+            background-color: var(--bg-crema);
+            background-image: linear-gradient(105deg, 
+                transparent 20%, 
+                var(--retro-yellow) 20%, var(--retro-yellow) 25%, 
+                var(--retro-red) 25%, var(--retro-red) 32%, 
+                var(--retro-teal) 32%, var(--retro-teal) 42%,
+                var(--retro-cyan) 42%, var(--retro-cyan) 50%,
+                transparent 50%
+            );
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            color: var(--retro-brown);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 95%;
+            max-width: 550px;
+            padding: 20px;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-reset {
+            background-color: var(--retro-red);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            border: 3px solid var(--retro-brown);
+            box-shadow: 4px 4px 0px var(--retro-brown);
+            transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--retro-brown);
+            background-color: #c94735;
+        }
+
+        .btn-reset:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--retro-brown);
+        }
+
+        .status-badge {
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--retro-brown);
+            border-radius: 12px;
+            padding: 8px 12px;
+            box-sizing: border-box;
+        }
+
+        .confirm-box {
+            display: none;
+            background: #fff;
+            border: 4px solid var(--retro-brown);
+            box-shadow: 6px 6px 0px var(--retro-brown);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .confirm-box.active {
+            display: block;
+        }
+
+        .confirm-box p {
+            margin: 0 0 12px 0;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .confirm-yes {
+            background: var(--retro-red);
+            color: #fff;
+            border: 3px solid var(--retro-brown);
+            box-shadow: 3px 3px 0px var(--retro-brown);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .confirm-no {
+            background: var(--retro-cyan);
+            color: var(--retro-brown);
+            border: 3px solid var(--retro-brown);
+            box-shadow: 3px 3px 0px var(--retro-brown);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .player-card {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            border: 4px solid var(--retro-brown);
+            box-shadow: 8px 8px 0px var(--retro-brown);
+            margin-bottom: 35px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .track-info { 
+            background: var(--bg-crema);
+            padding: 15px;
+            border-radius: 16px;
+            border: 3px solid var(--retro-brown);
+            margin-bottom: 25px;
+            box-shadow: inset 2px 2px 0px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        
+        .marquee-wrapper {
+            white-space: nowrap;
+            display: inline-block;
+            animation: marquee 22s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translate(100%, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+        
+        #currentTitle { 
+            font-size: 1.5rem; 
+            color: var(--retro-brown);
+            margin: 0 0 5px 0; 
+            font-weight: 900;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        #currentArtist { 
+            color: var(--retro-red); 
+            font-size: 0.9rem; 
+            margin: 0; 
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .time { font-size: 0.85rem; color: var(--retro-brown); width: 40px; font-weight: bold; }
+
+        #progressBar {
+            flex-grow: 1;
+            cursor: pointer;
+            accent-color: var(--retro-red);
+            height: 12px;
+            -webkit-appearance: none;
+            background: #fff;
+            border-radius: 10px;
+            outline: none;
+            border: 3px solid var(--retro-brown);
+        }
+
+        #progressBar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--retro-yellow);
+            border: 3px solid var(--retro-brown);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .main-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .control-btn {
+            background: #fff;
+            border: 3px solid var(--retro-brown);
+            color: var(--retro-brown);
+            cursor: pointer;
+            font-size: 1.3rem;
+            border-radius: 12px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 3px 3px 0px var(--retro-brown);
+            transition: all 0.1s ease;
+        }
+
+        .control-btn:hover { background: var(--retro-cyan); transform: translate(-1px, -1px); box-shadow: 4px 4px 0px var(--retro-brown); }
+        .control-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--retro-brown); }
+
+        .play-btn {
+            background: var(--retro-red);
+            color: #fff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.6rem;
+            box-shadow: 4px 4px 0px var(--retro-brown);
+        }
+        .play-btn:hover { background: #fff; color: var(--retro-red); }
+
+        #shuffleBtn {
+            width: auto;
+            height: auto;
+            font-size: 0.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 8px;
+            letter-spacing: 1px;
+        }
+
+        #shuffleBtn.active {
+            color: #fff;
+            background: var(--retro-teal);
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            border: 4px solid var(--retro-brown);
+            box-shadow: 8px 8px 0px var(--retro-brown);
+            position: relative;
+            margin-bottom: 50px;
+        }
+
+        #queueSearch {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: var(--bg-crema);
+            border: 3px solid var(--retro-brown);
+            border-radius: 10px;
+            color: var(--retro-brown);
+            font-weight: bold;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .scroll-area { max-height: 350px; overflow-y: auto; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        
+        li {
+            padding: 12px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--retro-brown);
+            border: 2px solid var(--retro-brown);
+            font-weight: bold;
+            transition: background 0.1s;
+        }
+        li:hover { background: var(--bg-crema); }
+        
+        li.playing { 
+            color: #fff; 
+            background: var(--retro-brown) !important; 
+        }
+        
+        li.played { 
+            background: var(--bg-crema); 
+            color: var(--retro-red);
+            text-decoration: line-through;
+            border-style: dashed;
+        }
+        li.played::after {
+            content: '¡BINGO!';
+            font-size: 0.7rem;
+            font-weight: 900;
+            background: var(--retro-yellow);
+            color: var(--retro-brown);
+            padding: 3px 8px;
+            border: 2px solid var(--retro-brown);
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            margin-left: 10px;
+            transform: rotate(-3deg);
+        }
+
+        .footer-pattern {
+            width: 100%;
+            height: 24px;
+            background-color: var(--retro-red);
+            background-image: linear-gradient(45deg, var(--bg-crema) 25%, transparent 25%, transparent 75%, var(--bg-crema) 75%, var(--bg-crema)),
+                              linear-gradient(45deg, var(--bg-crema) 25%, transparent 25%, transparent 75%, var(--bg-crema) 75%, var(--bg-crema));
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            border-top: 4px solid var(--retro-brown);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <button class="btn-reset" id="resetBingoBtn" type="button">🔄 reiniciar bingo</button>
+        <div class="status-badge" id="statusBadge">Cargando canciones desde ./canciones...</div>
+    </header>
+
+    <div class="confirm-box" id="confirmResetBox">
+        <p>¿Seguro que quieres reiniciar el bingo? Se borrarán las canciones marcadas como jugadas.</p>
+        <div class="confirm-actions">
+            <button class="confirm-yes" id="confirmResetYes" type="button">Sí, reiniciar</button>
+            <button class="confirm-no" id="confirmResetNo" type="button">Cancelar</button>
+        </div>
+    </div>
+
+    <section class="player-card">
+        <div class="track-info">
+            <div class="marquee-wrapper"><h2 id="currentTitle">¡BINGO MUSICAL!</h2></div>
+            <p id="currentArtist">LAS QUE NUNCA FALLAN</p>
+        </div>
+        
+        <div class="progress-container">
+            <span class="time" id="currentTime">0:00</span>
+            <input type="range" id="progressBar" value="0" min="0" max="100">
+            <span class="time" id="totalTime">0:00</span>
+        </div>
+
+        <div class="controls-wrapper">
+            <div class="main-controls">
+                <button class="control-btn" id="prevBtn" title="Anterior">⏮</button>
+                <button class="control-btn play-btn" id="playPauseBtn" title="Reproducir / Pausa">▶</button>
+                <button class="control-btn" id="nextBtn" title="Siguiente">⏭</button>
+            </div>
+            <button class="control-btn active" id="shuffleBtn">ALEATORIO: ON</button>
+        </div>
+        
+        <audio id="audioPlayer"></audio>
+    </section>
+
+    <section class="panel">
+        <input type="text" id="queueSearch" placeholder="Buscar canción en el cartón...">
+        <div class="scroll-area">
+            <ul id="playlist"></ul>
+        </div>
+    </section>
+</div>
+
+<div class="footer-pattern"></div>
+
+<script>
+    const STORAGE_KEY = 'bingo_musical_retro_state_v1';
+    const SONGS_FOLDER = 'canciones';
+    const AUDIO_EXTENSIONS = ['.mp3', '.ogg', '.wav', '.m4a', '.aac', '.flac', '.webm'];
+
+    const audio = document.getElementById('audioPlayer');
+    const playlistUI = document.getElementById('playlist');
+    const queueSearch = document.getElementById('queueSearch');
+    const currentTitle = document.getElementById('currentTitle');
+    const currentArtist = document.getElementById('currentArtist');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const progressBar = document.getElementById('progressBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalTimeEl = document.getElementById('totalTime');
+    const statusBadge = document.getElementById('statusBadge');
+
+    const resetBingoBtn = document.getElementById('resetBingoBtn');
+    const confirmResetBox = document.getElementById('confirmResetBox');
+    const confirmResetYes = document.getElementById('confirmResetYes');
+    const confirmResetNo = document.getElementById('confirmResetNo');
+
+    let songs = [];
+    let currentIndex = -1;
+    let isShuffle = true;
+    let playedIds = new Set();
+
+    function loadSavedState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return { playedIds: [], currentId: null, isShuffle: true };
+            const parsed = JSON.parse(raw);
+            return {
+                playedIds: Array.isArray(parsed.playedIds) ? parsed.playedIds : [],
+                currentId: parsed.currentId || null,
+                isShuffle: typeof parsed.isShuffle === 'boolean' ? parsed.isShuffle : true
+            };
+        } catch {
+            return { playedIds: [], currentId: null, isShuffle: true };
+        }
+    }
+
+    function saveState() {
+        const currentId = (currentIndex >= 0 && songs[currentIndex]) ? songs[currentIndex].id : null;
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                playedIds: Array.from(playedIds),
+                currentId,
+                isShuffle
+            }));
+        } catch (err) {
+            console.warn('No se pudo guardar el progreso en localStorage:', err);
+        }
+        updateStatusBadge();
+    }
+
+    function updateStatusBadge() {
+        const total = songs.length;
+        const playedCount = songs.filter(s => playedIds.has(s.id)).length;
+        if (total === 0) {
+            statusBadge.textContent = 'No se encontraron canciones en ./canciones/manifest.json.';
+        } else {
+            statusBadge.textContent = `Canciones: ${total} | Cantadas (¡BINGO!): ${playedCount} / ${total}`;
+        }
+    }
+
+    function isAudioFilename(name) {
+        const lower = name.toLowerCase();
+        return AUDIO_EXTENSIONS.some(ext => lower.endsWith(ext));
+    }
+
+    function encodePathSegments(relPath) {
+        return relPath
+            .split('/')
+            .filter(Boolean)
+            .map(seg => encodeURIComponent(decodeURIComponent(seg)))
+            .join('/');
+    }
+
+    async function loadSongsFromManifest() {
+        const res = await fetch(`${SONGS_FOLDER}/manifest.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar manifest.json');
+        const list = await res.json();
+        if (!Array.isArray(list)) throw new Error('Formato de manifest.json no válido');
+
+        return list
+            .map(item => typeof item === 'string' ? item : item?.file || item?.name)
+            .filter(name => typeof name === 'string' && isAudioFilename(name))
+            .map(cleanName => {
+                const normalized = cleanName.replace(/^\/+/, '');
+                return {
+                    id: normalized,
+                    name: normalized.split('/').pop(),
+                    url: `${SONGS_FOLDER}/${encodePathSegments(normalized)}`
+                };
+            });
+    }
+
+    async function initBingo() {
+        const saved = loadSavedState();
+        isShuffle = saved.isShuffle;
+        syncShuffleUI();
+        playedIds = new Set(saved.playedIds);
+
+        try {
+            songs = await loadSongsFromManifest();
+        } catch {
+            songs = [];
+        }
+
+        renderPlaylist();
+        updateStatusBadge();
+
+        if (songs.length > 0) {
+            const savedIdx = saved.currentId ? songs.findIndex(s => s.id === saved.currentId) : -1;
+            if (savedIdx !== -1) {
+                prepareSong(savedIdx, false);
+            } else {
+                const available = songs.map((_, i) => i).filter(i => !playedIds.has(songs[i].id));
+                const pool = available.length > 0 ? available : songs.map((_, i) => i);
+                const startIdx = isShuffle ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
+                prepareSong(startIdx, false);
+            }
+        }
+    }
+
+    function renderPlaylist() {
+        playlistUI.innerHTML = '';
+        songs.forEach((song, index) => {
+            const li = document.createElement('li');
+            li.id = `song-${index}`;
+            if (playedIds.has(song.id)) li.classList.add('played');
+            if (index === currentIndex) li.classList.add('playing');
+            const span = document.createElement('span');
+            span.textContent = song.name;
+            li.appendChild(span);
+            li.onclick = () => playSong(index);
+            playlistUI.appendChild(li);
+        });
+        applySearchFilter();
+    }
+
+    function formatTime(secs) {
+        if (!Number.isFinite(secs) || secs < 0) return '0:00';
+        const min = Math.floor(secs / 60);
+        const sec = Math.floor(secs % 60);
+        return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    function prepareSong(index, shouldSave = true) {
+        if (index < 0 || index >= songs.length) return;
+        if (currentIndex !== -1) {
+            document.getElementById(`song-${currentIndex}`)?.classList.remove('playing');
+        }
+        
+        currentIndex = index;
+        audio.src = songs[currentIndex].url;
+        currentTitle.textContent = songs[currentIndex].name;
+        currentArtist.textContent = playedIds.has(songs[currentIndex].id) ? 'YA CANTADA · ¡BINGO!' : 'LISTA PARA CANTAR';
+        
+        const activeLi = document.getElementById(`song-${currentIndex}`);
+        if (activeLi) activeLi.classList.add('playing');
+
+        if (shouldSave) saveState();
+    }
+
+    function playSong(index) {
+        if (index < 0 || index >= songs.length) return;
+        prepareSong(index, false);
+        audio.play().catch(() => {});
+        playPauseBtn.textContent = '⏸';
+        playedIds.add(songs[index].id);
+        document.getElementById(`song-${index}`)?.classList.add('played');
+        currentArtist.textContent = 'CANTADA · ¡BINGO!';
+        saveState();
+    }
+
+    playPauseBtn.onclick = () => {
+        if (songs.length === 0) return;
+        if (currentIndex === -1) {
+            playSong(0);
+            return;
+        }
+        if (audio.paused) {
+            audio.play().catch(() => {});
+            playPauseBtn.textContent = '⏸';
+            playedIds.add(songs[currentIndex].id);
+            document.getElementById(`song-${currentIndex}`)?.classList.add('played');
+            currentArtist.textContent = 'CANTADA · ¡BINGO!';
+            saveState();
+        } else {
+            audio.pause();
+            playPauseBtn.textContent = '▶';
+        }
+    };
+
+    audio.ontimeupdate = () => {
+        if (audio.duration) {
+            progressBar.value = (audio.currentTime / audio.duration) * 100;
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+            totalTimeEl.textContent = formatTime(audio.duration);
+        }
+    };
+
+    progressBar.oninput = () => {
+        if (audio.duration) {
+            audio.currentTime = (progressBar.value / 100) * audio.duration;
+        }
+    };
+
+    document.getElementById('nextBtn').onclick = () => {
+        if (songs.length === 0) return;
+        let nextIndex;
+        if (isShuffle) {
+            const available = songs
+                .map((s, i) => ({ s, i }))
+                .filter(({ s }) => !playedIds.has(s.id))
+                .map(({ i }) => i);
+
+            if (available.length === 0) {
+                playedIds.clear();
+                renderPlaylist();
+                nextIndex = Math.floor(Math.random() * songs.length);
+            } else {
+                nextIndex = available[Math.floor(Math.random() * available.length)];
+            }
+        } else {
+            nextIndex = (currentIndex + 1) % songs.length;
+        }
+        playSong(nextIndex);
+    };
+
+    document.getElementById('prevBtn').onclick = () => {
+        if (songs.length === 0) return;
+        playSong((currentIndex - 1 + songs.length) % songs.length);
+    };
+
+    function syncShuffleUI() {
+        shuffleBtn.classList.toggle('active', isShuffle);
+        shuffleBtn.textContent = isShuffle ? 'ALEATORIO: ON' : 'ALEATORIO: OFF';
+    }
+
+    shuffleBtn.onclick = () => {
+        isShuffle = !isShuffle;
+        syncShuffleUI();
+        saveState();
+    };
+
+    resetBingoBtn.onclick = () => {
+        confirmResetBox.classList.add('active');
+    };
+
+    confirmResetNo.onclick = () => {
+        confirmResetBox.classList.remove('active');
+    };
+
+    confirmResetYes.onclick = () => {
+        audio.pause();
+        audio.currentTime = 0;
+        playPauseBtn.textContent = '▶';
+        playedIds.clear();
+        localStorage.removeItem(STORAGE_KEY);
+        confirmResetBox.classList.remove('active');
+
+        renderPlaylist();
+        updateStatusBadge();
+
+        if (songs.length > 0) {
+            const startIdx = isShuffle ? Math.floor(Math.random() * songs.length) : 0;
+            prepareSong(startIdx, true);
+            currentArtist.textContent = 'BINGO REINICIADO · LISTO PARA JUGAR';
+        } else {
+            currentIndex = -1;
+            currentTitle.textContent = '¡BINGO MUSICAL!';
+            currentArtist.textContent = 'LAS QUE NUNCA FALLAN';
+        }
+    };
+
+    audio.onended = () => document.getElementById('nextBtn').click();
+
+    function applySearchFilter() {
+        const filter = queueSearch.value.toLowerCase();
+        Array.from(playlistUI.getElementsByTagName('li')).forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(filter) ? "" : "none";
+        });
+    }
+
+    queueSearch.oninput = applySearchFilter;
+
+    window.onkeydown = (e) => {
+        if (e.code === "Space" && e.target === document.body) {
+            e.preventDefault();
+            playPauseBtn.click();
+        }
+    };
+
+    initBingo();
+</script>
+</body>
+</html>
